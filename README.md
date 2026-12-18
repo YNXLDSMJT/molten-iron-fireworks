@@ -1,10 +1,12 @@
-# molten iron fireworks
+# 铁树银花
 
 歌词动画模组。歌词逐字点亮，每个字符点亮时炸出**金色粒子**向四周扩散；屏幕顶部还持续喷发金色粒子，形成环境动感。
 
 纯渲染端模组（只有 `client.mjs`），不依赖 Canvas 或 WebGL，可用于播放、预览与透明导出。
 
 ## 效果
+<img width="1920" height="1140" alt="image" src="https://github.com/user-attachments/assets/46360259-6bf2-4769-8b61-bb09e9dd9436" />
+
 
 * **逐字涟漪**：按歌词时钟（`ctx.lyricTime`）逐字点亮，暂停冻结、跳转重置
 * **金色粒子爆炸**：每个字符点亮时从该字符中心炸出粒子，向四周飞散并逐渐淡出
