@@ -3,7 +3,7 @@
 //
 // The current line appears centered, and each character lights up with a
 // ripple effect that spreads outward from the character boundaries. When a
-// character lights up, a burst of gold particles explodes outward from it,
+// character lights up, a burst of particles explodes outward from it,
 // rising and fading as they fly. The ripple color follows the theme
 // accent/primary colors, and the animation is driven by the lyric clock so
 // pausing freezes the effect and seeking resets it.
@@ -12,6 +12,7 @@
 // burst of hundreds costs one draw call per frame instead of hundreds of style
 // writes, and the live particle count is capped so the lyric page never lags.
 //
+// Particles and keyword colors follow the theme's accent/primary/wordColors.
 // Exercises in Folium: a visualizer with mount/ctx, lyric clock rendering
 // (ctx.onLyricTime), theme-aware colors, and font resolution through folium.theme.
 
@@ -30,7 +31,7 @@ const settings = [
       en: 'How many particles burst from each lit character; 0 disables particles',
     },
     min: 0,
-    max: 600,
+    max: 1024,
     step: 1,
     defaultValue: 40,
   },
@@ -53,6 +54,16 @@ const settings = [
     max: 4,
     step: 0.1,
     defaultValue: 1.5,
+  },
+  {
+    key: 'particleThemeColor',
+    type: 'boolean',
+    label: { 'zh-CN': '粒子跟随主题色', en: 'Particles follow theme color' },
+    description: {
+      'zh-CN': '开启时粒子颜色跟随主题强调色/主色；关闭时固定为金色',
+      en: 'When on, particles use theme accent/primary color; when off, fixed gold',
+    },
+    defaultValue: false,
   },
 ];
 
@@ -137,7 +148,7 @@ const mountLyricRipple = (folium, container, ctx) => {
     ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
-  const spawnParticles = (x, y) => {
+  const spawnParticles = (x, y, particleColor) => {
     const count = Number(values().particleCount ?? 40);
     if (count <= 0) return;
     const lifeBase = Number(values().particleLife ?? 1.5);
@@ -160,6 +171,7 @@ const mountLyricRipple = (folium, container, ctx) => {
       life.gravity = gravity;
       life.size = size;
       life.age = 0;
+      life.color = particleColor;
       particles.push(life);
     }
   };
@@ -189,7 +201,7 @@ const mountLyricRipple = (folium, container, ctx) => {
       const p = particles[i];
       const opacity = 1 - (p.life / p.lifeTime);
       ctx2d.globalAlpha = Math.max(0, Math.min(1, opacity));
-      ctx2d.fillStyle = '#FFD700';
+      ctx2d.fillStyle = p.color || '#FFD700';
       ctx2d.beginPath();
       ctx2d.arc(p.x, p.y, p.size * (1 - (p.life / p.lifeTime) * 0.7) * 0.5, 0, Math.PI * 2);
       ctx2d.fill();
@@ -251,25 +263,39 @@ const mountLyricRipple = (folium, container, ctx) => {
       const nowLit = clamped > 0.05;
       if (!wasLit && nowLit) {
         const rect = el.getBoundingClientRect();
+        // Particle color: theme color when enabled, otherwise fixed gold
+        const theme = ctx.getTheme();
+        const useThemeColor = values().particleThemeColor ?? false;
+        const particleColor = useThemeColor
+          ? (theme.accentColor || theme.primaryColor || '#FFD700')
+          : '#FFD700';
         spawnParticles(
           rect.left - lineBoxRect.left + rect.width / 2,
           rect.top - lineBoxRect.top + rect.height / 2,
+          particleColor,
         );
       }
       newLit[i] = nowLit;
+
+      // Keyword coloring using theme.wordColors (same as builtin modes)
+      const theme = ctx.getTheme();
+      const wordColors = theme.wordColors ?? [];
+      const resolvedColor = wordColors.length > 0
+        ? folium.lyrics.resolveWordColor(el.textContent, wordColors, theme.accentColor)
+        : theme.accentColor || '#ff6b6b';
 
       if (clamped <= 0) {
         el.style.color = 'var(--ripple-dim)';
         el.style.textShadow = 'none';
         el.style.transform = 'none';
       } else if (clamped >= 1) {
-        el.style.color = 'var(--ripple-color)';
-        el.style.textShadow = `0 0 ${RIPPLE_RADIUS / 4}px var(--ripple-color)`;
+        el.style.color = resolvedColor;
+        el.style.textShadow = `0 0 ${RIPPLE_RADIUS / 4}px ${resolvedColor}`;
         el.style.transform = 'none';
       } else {
         const glow = clamped * RIPPLE_RADIUS;
-        el.style.color = 'var(--ripple-color)';
-        el.style.textShadow = `0 0 ${glow}px var(--ripple-color)`;
+        el.style.color = resolvedColor;
+        el.style.textShadow = `0 0 ${glow}px ${resolvedColor}`;
         el.style.transform = 'translateY(-1px)';
       }
     });
