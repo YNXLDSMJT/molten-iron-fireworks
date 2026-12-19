@@ -110,12 +110,15 @@ const buildCharTimings = (line) => {
  */
 const mountLyricRipple = (folium, container, ctx) => {
   // lineBox fills the mount container and centers its text content.
+  // flex-wrap lets long lines wrap; align-content: center stops flex from
+  // stretching wrapped lines apart (the default `normal`/`stretch` would add
+  // gaps between lines when the container is taller than the text).
   const lineBox = document.createElement('div');
   lineBox.style.cssText = [
     'position:absolute', 'inset:0',
-    'display:flex', 'flex-wrap:wrap', 'align-items:center', 'justify-content:center',
+    'display:flex', 'flex-wrap:wrap', 'align-content:center', 'align-items:center', 'justify-content:center',
     'text-align:center', 'line-height:1.4',
-    'letter-spacing:0.06em', 'white-space:pre-wrap',
+    'letter-spacing:0.02em', 'white-space:pre-wrap',
     'word-break:break-word', 'overflow-wrap:anywhere',
   ].join(';');
   container.appendChild(lineBox);
