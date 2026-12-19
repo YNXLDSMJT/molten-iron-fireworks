@@ -30,7 +30,7 @@ const settings = [
       en: 'How many particles burst from each lit character; 0 disables particles',
     },
     min: 0,
-    max: 1024,
+    max: 600,
     step: 1,
     defaultValue: 40,
   },
