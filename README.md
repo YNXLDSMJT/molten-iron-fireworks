@@ -9,8 +9,9 @@
 * **逐字涟漪**：按歌词时钟（`ctx.lyricTime`）逐字点亮，暂停冻结、跳转重置
 * **金色粒子爆炸**：每个字符点亮时从该字符中心炸出粒子，向四周飞散并逐渐淡出
 * **主题适配**：字体、粗细、波纹颜色跟随宿主主题；粒子恒为金色（`#FFD700`）
-
+<img width="1280" height="720" alt="preview" src="https://github.com/user-attachments/assets/de0139bb-a163-4c8f-853f-31b66ce3c71b" />
 ## 设置
+
 
 在「设置 → 模组」展开本模组后可调节：
 
