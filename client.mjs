@@ -113,9 +113,10 @@ const mountLyricRipple = (folium, container, ctx) => {
   const lineBox = document.createElement('div');
   lineBox.style.cssText = [
     'position:absolute', 'inset:0',
-    'display:flex', 'align-items:center', 'justify-content:center',
+    'display:flex', 'flex-wrap:wrap', 'align-items:center', 'justify-content:center',
     'text-align:center', 'line-height:1.4',
     'letter-spacing:0.06em', 'white-space:pre-wrap',
+    'word-break:break-word', 'overflow-wrap:anywhere',
   ].join(';');
   container.appendChild(lineBox);
 
